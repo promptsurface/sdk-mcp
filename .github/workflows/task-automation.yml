@@ -1,4 +1,4 @@
-name: Doclight task automation
+name: PromptSurface task automation
 on:
   schedule:
     - cron: '*/10 * * * *'

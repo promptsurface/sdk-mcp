@@ -133,8 +133,8 @@ test('project sync refuses to fall back to any default board when unconfigured',
 });
 test('an organization-owned project board is resolved, not only a user one',async()=>{
  const {github,calls}=projectClient({user:null,organization:{projectV2:{id:'P',...PROJECT_FIELDS}}});
- await A.projectStatus(github,'I8','Done',{PROJECT_OWNER:'doclight-lab',PROJECT_NUMBER:'3'});
- assert.deepEqual(calls[0].v,{owner:'doclight-lab',number:3});
+ await A.projectStatus(github,'I8','Done',{PROJECT_OWNER:'promptsurface',PROJECT_NUMBER:'3'});
+ assert.deepEqual(calls[0].v,{owner:'promptsurface',number:3});
  assert.match(calls[1].q,/addProjectV2ItemById/);
  assert.equal(calls[2].v.option,'o2');
 });
