@@ -1,7 +1,7 @@
 {
-  "name": "@doclight/mcp",
+  "name": "@promptsurface/mcp",
   "version": "0.1.0",
-  "description": "Automatic instrumentation for MCP servers via the Doclight Agent Observability SDK",
+  "description": "Automatic instrumentation for MCP servers via the PromptSurface Agent Observability SDK",
   "keywords": [
     "mcp",
     "model-context-protocol",
@@ -10,13 +10,13 @@
     "typescript"
   ],
   "license": "MIT",
-  "author": "Doclight <hi@doclight.app>",
-  "homepage": "https://doclight.app",
+  "author": "PromptSurface <hello@promptsurface.com>",
+  "homepage": "https://promptsurface.com",
   "repository": {
     "type": "git",
-    "url": "https://github.com/doclight/sdk-mcp"
+    "url": "https://github.com/promptsurface/sdk-mcp"
   },
-  "bugs": "https://github.com/doclight/sdk-mcp/issues",
+  "bugs": "https://github.com/promptsurface/sdk-mcp/issues",
   "publishConfig": {
     "access": "public"
   },
@@ -50,7 +50,7 @@
     }
   },
   "dependencies": {
-    "@doclight/node": "^0.1.0"
+    "@promptsurface/node": "^0.2.0"
   },
   "devDependencies": {
     "@changesets/cli": "^2.27.10",

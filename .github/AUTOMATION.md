@@ -13,7 +13,7 @@ Flow: writer adds ready-for-claude -> Claude Cloud implementation -> same-reposi
 7. Add ready-for-claude to a small repo-local issue and verify its cloud-session link, PR, green sdk job, exact-head Codex result, label and SHA-guarded merge. Setup is not end-to-end validated until this succeeds.
 
 ## Behavior
-Existing ci.yml is strengthened, not duplicated: controller tests, lint, typecheck, build and tests. CI has no publishing secrets. Unpublished sibling @doclight packages may currently block install; report this honestly and resolve dependency/release work separately rather than skip checks.
+Existing ci.yml is strengthened, not duplicated: controller tests, lint, typecheck, build and tests. CI has no publishing secrets. Unpublished sibling @promptsurface packages may currently block install; report this honestly and resolve dependency/release work separately rather than skip checks.
 The task dispatcher uses cloud only. Missing settings cause no implementation dispatch.
 At most three correction attempts. Stalled cloud sessions require manual continuation.
 Automation workflows run trusted main only with elevated credentials; PR code runs only in unprivileged CI.

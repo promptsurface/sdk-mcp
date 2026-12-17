@@ -1,15 +1,15 @@
-import { createDoclight, type CreateDoclightConfig } from "@doclight/node"
+import { createPromptSurface, type CreatePromptSurfaceConfig } from "@promptsurface/node"
 import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js"
 
-export type { CreateDoclightConfig }
+export type { CreatePromptSurfaceConfig }
 
-export type DoclightMcpConfig = CreateDoclightConfig
+export type PromptSurfaceMcpConfig = CreatePromptSurfaceConfig
 
 export type ToolOutcome = "success" | "failed" | "timeout" | "cancelled"
 
-export interface DoclightMcp {
-  /** The underlying Doclight client for direct access when needed. */
-  client: ReturnType<typeof createDoclight>
+export interface PromptSurfaceMcp {
+  /** The underlying PromptSurface client for direct access when needed. */
+  client: ReturnType<typeof createPromptSurface>
   /**
    * Open a new session for one agent interaction. Returns the sessionId to
    * pass to {@link trackTool} and {@link endSession}.
@@ -21,7 +21,7 @@ export interface DoclightMcp {
   endSession(sessionId: string, outcome: ToolOutcome): void
   /**
    * Wrap an async tool handler so its duration and outcome are automatically
-   * recorded to Doclight.
+   * recorded to PromptSurface.
    *
    * ```ts
    * const result = await mcp.trackTool("search_files", sessionId, () =>
@@ -66,7 +66,7 @@ function isErrorResult(result: unknown): boolean {
 }
 
 /**
- * Create a Doclight context pre-wired for MCP server instrumentation.
+ * Create a PromptSurface context pre-wired for MCP server instrumentation.
  *
  * Lifecycle hooks are **disabled** by default so the MCP server process owns
  * its own shutdown sequence. Pass `lifecycleHooks: true` to re-enable them.
@@ -76,16 +76,16 @@ function isErrorResult(result: unknown): boolean {
  * `transport.batchSize` counts events (about 3 per tool call) and must not
  * exceed {@link MAX_INGEST_BATCH_EVENTS}.
  */
-export function createDoclightMcp(
-  config: DoclightMcpConfig,
-): DoclightMcp {
+export function createPromptSurfaceMcp(
+  config: PromptSurfaceMcpConfig,
+): PromptSurfaceMcp {
   const batchSize = config.transport?.batchSize
   if (batchSize !== undefined && batchSize > MAX_INGEST_BATCH_EVENTS) {
     throw new RangeError(
       `transport.batchSize (${batchSize}) exceeds the ingest limit of ${MAX_INGEST_BATCH_EVENTS} events per batch`,
     )
   }
-  const client = createDoclight({ lifecycleHooks: false, ...config })
+  const client = createPromptSurface({ lifecycleHooks: false, ...config })
 
   return {
     client,
@@ -161,20 +161,23 @@ interface McpServerInternals {
   _registeredTools?: Record<string, { handler: unknown }>
 }
 
-const WRAPPED = Symbol.for("@doclight/mcp.wrapped")
-const instrumented = new WeakMap<object, DoclightMcp>()
+const WRAPPED = Symbol.for("@promptsurface/mcp.wrapped")
+// A handler wrapped by a pre-rename copy of this package (@doclight/mcp) in
+// the same process is already instrumented: do not wrap it twice.
+const LEGACY_WRAPPED = Symbol.for("@doclight/mcp.wrapped")
+const instrumented = new WeakMap<object, PromptSurfaceMcp>()
 
 /**
- * Return the {@link DoclightMcp} context attached to a server by
- * {@link withDoclight}, e.g. to `flush()` / `shutdown()` it. `undefined` if the
+ * Return the {@link PromptSurfaceMcp} context attached to a server by
+ * {@link withPromptSurface}, e.g. to `flush()` / `shutdown()` it. `undefined` if the
  * server was never instrumented.
  */
-export function getDoclightMcp(server: McpServer): DoclightMcp | undefined {
+export function getPromptSurfaceMcp(server: McpServer): PromptSurfaceMcp | undefined {
   return instrumented.get(server)
 }
 
 /**
- * Instrument a {@link McpServer} with Doclight observability.
+ * Instrument a {@link McpServer} with PromptSurface observability.
  *
  * Wraps handlers registered through `server.tool()` and
  * `server.registerTool()` — both those registered **before** and **after**
@@ -182,11 +185,11 @@ export function getDoclightMcp(server: McpServer): DoclightMcp | undefined {
  * success/failed outcome (thrown errors and MCP `isError: true` results both
  * count as failed). Arguments, results and error messages are never captured.
  *
- * Calling `withDoclight` again on the same server is a no-op: the server keeps
+ * Calling `withPromptSurface` again on the same server is a no-op: the server keeps
  * its first instrumentation and the original `config` of that call.
  *
  * Ownership: this function does not register signal handlers. The caller owns
- * shutdown and should `await getDoclightMcp(server)?.shutdown()` before exit.
+ * shutdown and should `await getPromptSurfaceMcp(server)?.shutdown()` before exit.
  *
  * Limitations: handlers swapped later via `registeredTool.update({ callback })`
  * or task-based tools (`registerToolTask`) are not wrapped.
@@ -195,9 +198,9 @@ export function getDoclightMcp(server: McpServer): DoclightMcp | undefined {
  * `>=1.12.0`); it relies on the `McpServer` internals `_registeredTools`,
  * `tool` and `registerTool`. The low-level `Server` class is not supported.
  */
-export function withDoclight(
+export function withPromptSurface(
   server: McpServer,
-  config: DoclightMcpConfig,
+  config: PromptSurfaceMcpConfig,
 ): McpServer {
   if (instrumented.has(server)) return server
 
@@ -207,16 +210,17 @@ export function withDoclight(
     typeof srv.registerTool !== "function"
   ) {
     throw new TypeError(
-      "withDoclight expects an McpServer (the low-level Server class is not supported)",
+      "withPromptSurface expects an McpServer (the low-level Server class is not supported)",
     )
   }
 
-  const mcp = createDoclightMcp(config)
+  const mcp = createPromptSurfaceMcp(config)
   instrumented.set(server, mcp)
 
   function wrapHandler(toolName: string, handler: AnyHandler): AnyHandler {
     if (typeof handler !== "function") return handler
-    if ((handler as unknown as Record<symbol, unknown>)[WRAPPED]) return handler
+    const marks = handler as unknown as Record<symbol, unknown>
+    if (marks[WRAPPED] || marks[LEGACY_WRAPPED]) return handler
 
     const wrapped = function (this: unknown, ...args: unknown[]) {
       let sessionId: string | undefined
@@ -268,3 +272,19 @@ export function withDoclight(
 
   return server
 }
+
+// Pre-rename (Doclight) names, kept so code written against @doclight/mcp keeps
+// compiling after switching the import. Removed in a future major version.
+
+/** @deprecated Renamed to {@link createPromptSurfaceMcp}. */
+export const createDoclightMcp = createPromptSurfaceMcp
+/** @deprecated Renamed to {@link getPromptSurfaceMcp}. */
+export const getDoclightMcp = getPromptSurfaceMcp
+/** @deprecated Renamed to {@link withPromptSurface}. */
+export const withDoclight = withPromptSurface
+/** @deprecated Renamed to {@link PromptSurfaceMcp}. */
+export type DoclightMcp = PromptSurfaceMcp
+/** @deprecated Renamed to {@link PromptSurfaceMcpConfig}. */
+export type DoclightMcpConfig = PromptSurfaceMcpConfig
+/** @deprecated Renamed to {@link CreatePromptSurfaceConfig}. */
+export type CreateDoclightConfig = CreatePromptSurfaceConfig

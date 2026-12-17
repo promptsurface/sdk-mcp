@@ -8,9 +8,9 @@ importers:
 
   .:
     dependencies:
-      '@doclight/node':
-        specifier: ^0.1.0
-        version: 0.1.0
+      '@promptsurface/node':
+        specifier: ^0.2.0
+        version: 0.2.0
     devDependencies:
       '@changesets/cli':
         specifier: ^2.27.10
@@ -100,14 +100,6 @@ packages:
 
   '@changesets/write@0.4.0':
     resolution: {integrity: sha512-CdTLvIOPiCNuH71pyDu3rA+Q0n65cmAbXnwWH84rKGiFumFzkmHNT8KHTMEchcxN+Kl8I54xGUhJ7l3E7X396Q==}
-
-  '@doclight/core@0.1.0':
-    resolution: {integrity: sha512-jtWjPvYPnx5fCPcCEQxmgU3g3ddSVaAhyfZGbkd4yGi3E1XU4oSEz56CzlFhkC81M/dngZw8VOzdk5ugeU2D0A==}
-    engines: {node: '>=18.0.0'}
-
-  '@doclight/node@0.1.0':
-    resolution: {integrity: sha512-64G1PxCP8fA8ixbPg6+OIHYjGJJD7zSLtG3Dnxq136K/++xxw0nLcwmPtJNIwIaW0zgfu0sALTZwPLskARCV3w==}
-    engines: {node: '>=18.0.0'}
 
   '@esbuild/aix-ppc64@0.21.5':
     resolution: {integrity: sha512-1SDgH6ZSPTlggy1yI6+Dbkiz8xzpHJEVAlF/AM1tHPLsf5STom9rwtjE4hKAF20FfXXNTFqEYXyJNWh1GiZedQ==}
@@ -516,6 +508,14 @@ packages:
   '@nodelib/fs.walk@1.2.8':
     resolution: {integrity: sha512-oGB+UxlgWcgQkgwo8GcEGwemoTFt3FIO9ababBmaGwXIoBKZ+GTy0pP185beGg7Llih/NSHSV2XAs1lnznocSg==}
     engines: {node: '>= 8'}
+
+  '@promptsurface/core@0.2.0':
+    resolution: {integrity: sha512-RkBDaowaaI5ErnmZv2aKWtROEmgA/ReoeiE/+NH/2vAC1G1S26CD7fbbRYYs/0CqXRMlpFDNNaNcvf/9XHfSVA==}
+    engines: {node: '>=18.0.0'}
+
+  '@promptsurface/node@0.2.0':
+    resolution: {integrity: sha512-Q8LANO52UNH6G6dpjmp5Bl7Ig+PObnjpELEYM29JIY1QFq8rmVmv+gc3TRK6AhhmGaYUud1aldsYW97V87+rsg==}
+    engines: {node: '>=18.0.0'}
 
   '@rollup/rollup-android-arm-eabi@4.62.0':
     resolution: {integrity: sha512-IPIQ55ythEHkfEd9jMEi32OQ7SxURsGA43JI22lj01OLZNt2NUbJX8YUHxkVWyQ6daHPNn0truF5nSj3DQp6YQ==}
@@ -2057,14 +2057,6 @@ snapshots:
       human-id: 4.2.0
       prettier: 2.8.8
 
-  '@doclight/core@0.1.0':
-    dependencies:
-      zod: 3.25.76
-
-  '@doclight/node@0.1.0':
-    dependencies:
-      '@doclight/core': 0.1.0
-
   '@esbuild/aix-ppc64@0.21.5':
     optional: true
 
@@ -2348,6 +2340,14 @@ snapshots:
     dependencies:
       '@nodelib/fs.scandir': 2.1.5
       fastq: 1.20.1
+
+  '@promptsurface/core@0.2.0':
+    dependencies:
+      zod: 3.25.76
+
+  '@promptsurface/node@0.2.0':
+    dependencies:
+      '@promptsurface/core': 0.2.0
 
   '@rollup/rollup-android-arm-eabi@4.62.0':
     optional: true

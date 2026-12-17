@@ -1,5 +1,5 @@
 # Merge routine
-Select only doclight-lab/sdk-mcp and trigger on pull request label added: merge-ready.
+Select only promptsurface/sdk-mcp and trigger on pull request label added: merge-ready.
 Fetch the matching PR; ignore other repositories, closed/draft/fork PRs or missing merge-ready.
 The label is a wake-up signal, never authorization by itself.
 Check out trusted main only, not the PR's automation scripts. Independently gather current-head evidence using .github/scripts/merge_ready.cjs and call decide with the repository's configured approval policy.
